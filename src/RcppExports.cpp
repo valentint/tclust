@@ -56,8 +56,8 @@ BEGIN_RCPP
 END_RCPP
 }
 // tclust_c2
-iteration tclust_c2(arma::mat x, int k, arma::uvec cluster, double alpha, int restrC, bool deterC, double restr_fact, double cshape, Nullable<List> paList_, int niter2, Rcpp::String opt, bool equal_weights, double zero_tol);
-RcppExport SEXP _tclust_tclust_c2(SEXP xSEXP, SEXP kSEXP, SEXP clusterSEXP, SEXP alphaSEXP, SEXP restrCSEXP, SEXP deterCSEXP, SEXP restr_factSEXP, SEXP cshapeSEXP, SEXP paList_SEXP, SEXP niter2SEXP, SEXP optSEXP, SEXP equal_weightsSEXP, SEXP zero_tolSEXP) {
+iteration tclust_c2(arma::mat x, int k, arma::uvec cluster, double alpha, int restrC, bool deterC, double restr_fact, double cshape, Nullable<List> paList_, int niter2, Rcpp::String opt, bool equal_weights, double zero_tol, Nullable<NumericMatrix> posterior_);
+RcppExport SEXP _tclust_tclust_c2(SEXP xSEXP, SEXP kSEXP, SEXP clusterSEXP, SEXP alphaSEXP, SEXP restrCSEXP, SEXP deterCSEXP, SEXP restr_factSEXP, SEXP cshapeSEXP, SEXP paList_SEXP, SEXP niter2SEXP, SEXP optSEXP, SEXP equal_weightsSEXP, SEXP zero_tolSEXP, SEXP posterior_SEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -74,7 +74,8 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< Rcpp::String >::type opt(optSEXP);
     Rcpp::traits::input_parameter< bool >::type equal_weights(equal_weightsSEXP);
     Rcpp::traits::input_parameter< double >::type zero_tol(zero_tolSEXP);
-    rcpp_result_gen = Rcpp::wrap(tclust_c2(x, k, cluster, alpha, restrC, deterC, restr_fact, cshape, paList_, niter2, opt, equal_weights, zero_tol));
+    Rcpp::traits::input_parameter< Nullable<NumericMatrix> >::type posterior_(posterior_SEXP);
+    rcpp_result_gen = Rcpp::wrap(tclust_c2(x, k, cluster, alpha, restrC, deterC, restr_fact, cshape, paList_, niter2, opt, equal_weights, zero_tol, posterior_));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -216,7 +217,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_tclust_tclust_restrSigmaGPCM", (DL_FUNC) &_tclust_tclust_restrSigmaGPCM, 4},
     {"_tclust_rlg_c1", (DL_FUNC) &_tclust_rlg_c1, 4},
     {"_tclust_rlg_c2", (DL_FUNC) &_tclust_rlg_c2, 5},
-    {"_tclust_tclust_c2", (DL_FUNC) &_tclust_tclust_c2, 13},
+    {"_tclust_tclust_c2", (DL_FUNC) &_tclust_tclust_c2, 14},
     {"_tclust_tclust_c1", (DL_FUNC) &_tclust_tclust_c1, 12},
     {"_tclust_tclust_restr2_eigenv", (DL_FUNC) &_tclust_tclust_restr2_eigenv, 4},
     {"_tclust_tclust_restr2_deter_old", (DL_FUNC) &_tclust_tclust_restr2_deter_old, 4},

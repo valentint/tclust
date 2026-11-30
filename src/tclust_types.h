@@ -13,6 +13,7 @@ struct params {
   int k;              // Number of clusters
   bool equal_weights; // Equal population proportion for all clusters
   double zero_tol;    // Tolerance that substitutes 0 (to avoid some numerical issues)
+  double mixt_tol = 1e-10;  // Relative tolerance on the mixture log-likelihood for stopping MIXT iterations
   int restrC;         // Restriction type (0 = eigenvalues or determinants)  
   bool deterC;        // Determinants restriction  
   double restr_fact;  // Level of constraint (of eigenvalues or determinants)

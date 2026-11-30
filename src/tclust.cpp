@@ -684,8 +684,13 @@ void estimClustPar(arma::mat x, iteration &iter, params &pa)
             // x centered
             arma::mat X_c = x;
             X_c.each_row() -= iter.centers.row(ki);
-            X_c.each_col() %= iter.posterior.col(ki);
-            iter.cov.slice(ki) = (X_c.t() * X_c) / iter.size(ki);
+            // Weighted scatter: sum_i z_ik (x_i - m_k)(x_i - m_k)' / n_k.
+            //  The weights must enter only once. Multiplying the centered rows by z_ik
+            //  and then forming X_c' X_c would weight by z_ik^2, which is the same for
+            //  HARD (0/1 posteriors) but wrong for MIXT (not an EM M-step).
+            arma::mat X_w = X_c.each_col() % iter.posterior.col(ki);
+            iter.cov.slice(ki) = (X_w.t() * X_c) / iter.size(ki);
+            iter.cov.slice(ki) = 0.5 * (iter.cov.slice(ki) + iter.cov.slice(ki).t());   // enforce exact symmetry
         } else {
             iter.centers.row(ki) = arma::mat(1, pa.p);
             iter.cov.slice(ki) = arma::mat(pa.p, pa.p, arma::fill::eye);
@@ -771,6 +776,15 @@ void findClustAssig(arma::mat x, iteration &iter, params &pa)
 
     iter.posterior.each_col() %= arma::conv_to<arma::vec>::from(tc_set); // Set to 0 all trimmed rows
     
+    // MIXT: stop when the (trimmed) mixture log-likelihood no longer changes.
+    //  iter.obj holds the value from the previous E-step (-Inf before the first one).
+    if(opt == "MIXT") {
+        double obj_new = arma::accu(logpdf.elem(arma::find(tc_set)));
+        if(std::abs(obj_new - iter.obj) <= pa.mixt_tol * (1.0 + std::abs(obj_new)))
+            iter.code = 2;
+        iter.obj = obj_new;
+    }
+
     if(opt == "HARD" && arma::all(old_assig == iter.cluster)) {
         iter.code = 2;
     }
@@ -794,6 +808,7 @@ void findClustAssig(arma::mat x, iteration &iter, params &pa)
 void concentration_steps(int niter, arma::mat x, iteration &iter, params &pa, GPCMPars &pars)
 {
     // Rcout << "Enter concentration_steps ..." << std::endl;
+    iter.obj = -arma::datum::inf;   // used by the MIXT convergence check in findClustAssig()
 
     for(int i1 = 0; i1 < niter; i1++) {
 
@@ -864,7 +879,8 @@ void concentration_steps(int niter, arma::mat x, iteration &iter, params &pa, GP
 iteration tclust_c2(arma::mat x, int k, arma::uvec cluster, double alpha = 0.05,
                      int restrC=0, bool deterC=false, double restr_fact = 12, double cshape=1e10, Nullable<List> paList_ = R_NilValue,
                      int niter2 = 20, Rcpp::String opt = "HARD",
-                     bool equal_weights = false, double zero_tol = 1e-16)
+                     bool equal_weights = false, double zero_tol = 1e-16,
+                     Nullable<NumericMatrix> posterior_ = R_NilValue)
 {
 
     int n = x.n_rows;
@@ -886,6 +902,15 @@ iteration tclust_c2(arma::mat x, int k, arma::uvec cluster, double alpha = 0.05,
     //VT::04.05.2024 - Fix the issue reported by Domenico:
     //    all trimmed observations were assigned to the first class (0)
     posterior.each_col() %= arma::conv_to<arma::vec>::from(tc_set); // Set to 0 all trimmed rows
+
+    // MIXT: continue from the posterior probabilities reached in the first stage
+    //  (tclust_c1) instead of the 0/1 matrix built from the hard labels; otherwise
+    //  the soft information is lost and the refinement restarts from a crisp fit.
+    if(opt == "MIXT" && posterior_.isNotNull()) {
+        arma::mat post_in = Rcpp::as<arma::mat>(posterior_);
+        if(post_in.n_rows == (arma::uword)n && post_in.n_cols == (arma::uword)k)
+            posterior = post_in;
+    }
     
     arma::vec size = (arma::sum(posterior, 0)).t();
     
@@ -1028,9 +1053,18 @@ Rcpp::List tclust_c1(arma::mat x, int k, double alpha = 0.05,
     // DEBUG
     // Rcout << "Returning from tclust_c1():" << std::endl; 
 
+  // For MIXT also return the posterior probabilities, so that the second stage
+  //  (tclust_c2) can continue the EM iterations from them.
+  if(opt == "MIXT")
+      return Rcpp::List::create(
+          _["obj"] = iter.obj,
+          _["cluster"] = iter.cluster,
+          _["posterior"] = iter.posterior);
+
   return Rcpp::List::create(
       _["obj"] = iter.obj,
-      _["cluster"] = iter.cluster);
+      _["cluster"] = iter.cluster,
+      _["posterior"] = R_NilValue);
 }
 
 
