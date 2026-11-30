@@ -14,6 +14,8 @@ ctlcurves(
   trace = 1,
   ...
 )
+
+\method{print}{ctlcurves}(x, ...)
 }
 \arguments{
 \item{x}{A matrix or data frame of dimension n x p, containing the observations (row-wise).}

@@ -6,6 +6,8 @@
 \title{Discriminant Factor analysis for \code{tclust} objects}
 \usage{
 DiscrFact(x, threshold = 1/10)
+
+\method{print}{DiscrFact}(x, ...)
 }
 \arguments{
 \item{x}{A \code{tclust} object.}
