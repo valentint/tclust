@@ -106,6 +106,7 @@
 #' @param trace Defines the tracing level, which is set to 0 by default. Tracing level 1 
 #'  gives additional information on the stage of the iterative process.
 #'
+#' @param ... further parameters to be passed to underlying functions
 #' @return The function returns the following values:
 #' \itemize{
 #'     \item cluster - A numerical vector of size \code{n} containing the cluster assignment 

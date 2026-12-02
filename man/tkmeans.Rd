@@ -30,6 +30,8 @@ tkmeans(
 \arguments{
 \item{x}{A matrix or data.frame of dimension n x p, containing the observations (row-wise).}
 
+\item{...}{further parameters to be passed to underlying functions}
+
 \item{k}{The number of clusters initially searched for.}
 
 \item{alpha}{The proportion of observations to be trimmed.}
