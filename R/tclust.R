@@ -553,6 +553,8 @@ tclust <- function(x, k, alpha=0.05, nstart=500, niter1=3, niter2=20, nkeep=5, i
    
     best_iter$cluster <- as.vector(best_iter$cluster)
     best_iter$cluster <- ClusterIDs[best_iter$cluster + 1]
+
+    best_iter$posterior <- best_iter$posterior[idxuse, ]
     
     best_iter$size <- as.vector(best_iter$size)
     best_iter$size <- best_iter$size[idxuse]
