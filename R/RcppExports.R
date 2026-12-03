@@ -51,7 +51,10 @@ dmvnrm <- function(x, mean, cov) {
 #'  observations and \code{k} is the number of clusters.
 #' @return The function returns a list with the following elements:
 #' \itemize{
-#'    \item obj The value of the objective function (total log-likelihood)
+#'    \item obj The value of the objective function (total log-likelihood). NOTE:
+#'     Please note that this is NOT the objective function of tclust. It does 
+#'     not know anything about trimming and thus includes all likelihoods while 
+#'     tclust filters out these which are trimmed, i.e. \code{(iter.cluster > 0)}. 
 #'    \item postprob an \code{n-by-k} matrix with the posterior probablilities
 #'    \item logpdf a vector of length \code{n} containing the log PDF for 
 #'         each observation

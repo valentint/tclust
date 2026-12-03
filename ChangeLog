@@ -1,5 +1,6 @@
 2026-11-30  Valentin Todorov  <valentin@todorov.at>
     *
+	* DESCRIPTION (Version): 2.2-5
 	* DESCRIPTION (Version): 2.2-4
     *
     * src/tclust.cpp, tclust_types.h, R/tclust.R, RcppExports - fixed opt="MIXT",
@@ -13,6 +14,10 @@
     *   - tclust_c1() returns the posterior probabilities for MIXT and
     *     tclust_c2() continues from them (new argument posterior_) instead of
     *     restarting from the hard labels.
+    *   - calcObj(): for opt="MIXT" the objective summed the log-density over 
+    *   all observations including the trimmed ones (regression since 2.1-0); 
+    *   now only non-trimmed observations are used. Affects selection of the 
+    *   best solution and the MIXMIX criterion in tclustIC().    
     *
     
 2026-09-18  Valentin Todorov  <valentin@todorov.at>
