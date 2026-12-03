@@ -14,6 +14,8 @@ DiscrFact(x, threshold = 1/10)
 
 \item{threshold}{A cluster assignment or a trimming decision for an observation with a 
 discriminant factor larger than \code{log(threshold)} is considered a "doubtful" decision.}
+
+\item{...}{further parameters to be passed to underlying functions}
 }
 \value{
 The function returns an S3 object of type \code{DiscrFact} containing the following components:

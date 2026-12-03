@@ -20,6 +20,7 @@
 #' @param x A \code{tclust} object.
 #' @param threshold  A cluster assignment or a trimming decision for an observation with a 
 #'  discriminant factor larger than \code{log(threshold)} is considered a "doubtful" decision. 
+#' @param ... further parameters to be passed to underlying functions
 #' @return The function returns an S3 object of type \code{DiscrFact} containing the following components:
 #'	\itemize{
 #'      \item \code{x} A \code{tclust} object. 

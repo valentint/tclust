@@ -106,6 +106,7 @@
 #' @param trace Defines the tracing level, which is set to 0 by default. Tracing level 1 
 #'  gives additional information on the stage of the iterative process.
 #'
+#' @param ... further parameters to be passed to underlying functions
 #' @return The function returns the following values:
 #' \itemize{
 #'     \item cluster - A numerical vector of size \code{n} containing the cluster assignment 
@@ -434,12 +435,15 @@ tclust <- function(x, k, alpha=0.05, nstart=500, niter1=3, niter2=20, nkeep=5, i
     cluster.ini <- vector("list", nstart)   ##	for containing the best values for 
                                             ##      the parameters after several random starts
     obj.ini <- rep(0, nstart)               ## for containing best objective values
+    post.ini <- vector("list", nstart)      ## posterior probabilities (opt="MIXT" only, NULL otherwise)
     
     for(j in 1:nstart) {
       assig_obj <- tclust_c1(x, k, alpha, restrC=restrC, deterC=deterC, restr.fact, cshape=cshape, pars,
         niter1, opt, equal.weights, zero_tol)                                                                   # niter1 steps!
       cluster.ini[[j]] <- assig_obj$cluster
       obj.ini[j] <- assig_obj$obj
+      if(!is.null(assig_obj$posterior))
+        post.ini[[j]] <- assig_obj$posterior
       
       if(trace){
         setTxtProgressBar(pb, j)
@@ -472,13 +476,14 @@ tclust <- function(x, k, alpha=0.05, nstart=500, niter1=3, niter2=20, nkeep=5, i
       assig_obj <- tclust_c1(x, k, alpha, restrC=restrC, deterC=deterC, restr.fact, cshape=cshape, pars,
         niter1, opt, equal.weights, zero_tol)
       
-      list(assig_obj$cluster, assig_obj$obj)
+      list(assig_obj$cluster, assig_obj$obj, assig_obj$posterior)
     }
     
     stopCluster(parclus)
     
-    cluster.ini <- init.results[0:(nstart-1) * 2 + 1]       # Impair positions of cluster.ini
-    obj.ini <- unlist(init.results[1:nstart * 2])           # Pair positions of cluster.ini
+    cluster.ini <- init.results[0:(nstart-1) * 3 + 1]       # positions 1, 4, 7, ...: cluster
+    obj.ini <- unlist(init.results[0:(nstart-1) * 3 + 2])   # positions 2, 5, 8, ...: obj
+    post.ini <- init.results[0:(nstart-1) * 3 + 3]          # positions 3, 6, 9, ...: posterior (NULL unless MIXT)
   }
   
   
@@ -490,6 +495,7 @@ tclust <- function(x, k, alpha=0.05, nstart=500, niter1=3, niter2=20, nkeep=5, i
   }
   best_index  <- order(obj.ini, decreasing = TRUE)[1:nkeep]
   best_assig_list <- cluster.ini[best_index]
+  best_post_list <- post.ini[best_index]
   
   ###
   # THIRD STEP: apply niter2 concentration steps to nkeep best solutions, return the best solution
@@ -504,7 +510,7 @@ tclust <- function(x, k, alpha=0.05, nstart=500, niter1=3, niter2=20, nkeep=5, i
     
     for(j in 1:nkeep){
         iter <- tclust_c2(x, k, best_assig_list[[j]], alpha, restrC=restrC, deterC=deterC, restr.fact, cshape=cshape, pars,
-            niter2, opt, equal.weights, zero_tol=1e-16)
+            niter2, opt, equal.weights, zero_tol=1e-16, posterior_=best_post_list[[j]])
         
         if(iter$obj > best_iter_obj){
             best_iter <- iter
