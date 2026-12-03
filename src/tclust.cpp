@@ -665,7 +665,7 @@ void calcObj(arma::mat x, iteration &iter, params &pa)
     else {
         arma::mat postprob;
         arma::vec logpdf;
-        iter.obj = estepXX(ll, postprob, logpdf);               // fills logpdf
+        estepXX(ll, postprob, logpdf);               // fills logpdf
         iter.obj = arma::accu(logpdf.elem(arma::find(iter.cluster > 0)));
     }
 }
