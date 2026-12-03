@@ -52,7 +52,8 @@ dmvnrm <- function(x, mean, cov) {
 #' @return The function returns a list with the following elements:
 #' \itemize{
 #'    \item obj The value of the objective function (total log-likelihood). NOTE:
-#'     Please note that this is NOT the objective function of tclust. It does 
+#'     Please note that this is NOT the objective function of tclust. 
+#'     The function \code{estepRR()} does 
 #'     not know anything about trimming and thus includes all likelihoods while 
 #'     tclust filters out these which are trimmed, i.e. \code{(iter.cluster > 0)}. 
 #'    \item postprob an \code{n-by-k} matrix with the posterior probablilities
