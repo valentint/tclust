@@ -40,8 +40,8 @@ Analyzes a \code{tclust}-object by calculating discriminant factors
  with large discriminant factors are considered "doubtful" decisions. Silhouette 
  plots give a graphical overview of the discriminant factors distribution 
  (see \code{\link{plot.DiscrFact}}). More details can be found in García-Escudero et al. (2011).
-For \code{opt="MIXT"} the trimmed observations are those of the \code{tclust} object 
-and their discriminant factors compare mixture densities, as in the trimming step of the fit.
+ For \code{opt="MIXT"} the trimmed observations are those of the \code{tclust} object 
+ and their discriminant factors compare mixture densities, as in the trimming step of the fit.
 }
 \references{
 \enc{García}{Garcia}-Escudero, L.A.; Gordaliza, A.; \enc{Matrán}{Matran}, C. and Mayo-Iscar, A. (2011), 

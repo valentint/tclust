@@ -1166,7 +1166,7 @@ arma::vec dmvnrm(arma::mat x, arma::rowvec mean, arma::mat cov) {
 //'        
 //'        ll = matrix(0, nrow=n1+n2, ncol=2)
 //'        for(j in 1:k)
-//'            ll[,j] = log(pi[j]) +  tclust:::dmvnrm(Y, mu[j,], sigma[,,j])
+//'            ll[,j] = log(pi[j]) +  log(tclust:::dmvnrm(Y, mu[j,], sigma[,,j]))
 //'
 //'        dd = tclust:::estepRR(ll)
 //'        dd$obj
