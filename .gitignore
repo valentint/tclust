@@ -44,3 +44,22 @@ README.Rmd
 # R Environment Variables
 .Renviron
 .Rproj.user
+
+
+# Local debug build and debugging output
+.Rlib-debug/
+tools/debug/*.log
+wine_silhouette.pdf
+Rplots.pdf
+
+# Patch files exported with git format-patch
+*.patch
+
+# Claude Code: personal settings and local state
+.claude/settings.local.json
+SETUP.md
+
+CLAUDE.md
+.claude/
+tools/debug/
+
