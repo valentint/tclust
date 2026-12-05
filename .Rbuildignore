@@ -10,3 +10,12 @@
 ^tclust\.Rproj$
 ^\.Rproj\.user$
 ^codecov\.yml$
+
+^CLAUDE\.md$
+^SETUP\.md$
+^\.claude$
+^tools/debug$
+^\.Rlib-debug$
+^\.Rhistory$
+^.*\.patch$
+^tclust_.*\.tar\.gz$

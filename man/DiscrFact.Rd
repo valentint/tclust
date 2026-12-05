@@ -26,6 +26,7 @@ The function returns an S3 object of type \code{DiscrFact} containing the follow
     \item \code{ind2} The second most likely cluster assignment for each observation. 
     \item \code{lik} The (weighted) likelihood of the actual cluster assignment of each observation. 
     \item \code{lik2} The (weighted) likelihood of the second best cluster assignment of each observation. 
+    \item \code{loglik}, \code{loglik2} The logarithms of \code{lik} and \code{lik2}; the discriminant factors are computed from these. 
     \item \code{assignfact} The factor \code{log(disc/disc2)}. 
     \item \code{threshold} The threshold used for deciding whether \code{assignfact} indicates a "doubtful" assignment. 
     \item \code{mean.DiscrFact} A vector of length \code{k + 1} containing the mean discriminant 
@@ -39,6 +40,8 @@ Analyzes a \code{tclust}-object by calculating discriminant factors
  with large discriminant factors are considered "doubtful" decisions. Silhouette 
  plots give a graphical overview of the discriminant factors distribution 
  (see \code{\link{plot.DiscrFact}}). More details can be found in García-Escudero et al. (2011).
+For \code{opt="MIXT"} the trimmed observations are those of the \code{tclust} object 
+and their discriminant factors compare mixture densities, as in the trimming step of the fit.
 }
 \references{
 \enc{García}{Garcia}-Escudero, L.A.; Gordaliza, A.; \enc{Matrán}{Matran}, C. and Mayo-Iscar, A. (2011), 

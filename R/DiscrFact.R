@@ -17,6 +17,8 @@
 #'  with large discriminant factors are considered "doubtful" decisions. Silhouette 
 #'  plots give a graphical overview of the discriminant factors distribution 
 #'  (see \code{\link{plot.DiscrFact}}). More details can be found in García-Escudero et al. (2011).
+#'  For \code{opt="MIXT"} the trimmed observations are those of the \code{tclust} object 
+#'  and their discriminant factors compare mixture densities, as in the trimming step of the fit.
 #' @param x A \code{tclust} object.
 #' @param threshold  A cluster assignment or a trimming decision for an observation with a 
 #'  discriminant factor larger than \code{log(threshold)} is considered a "doubtful" decision. 
@@ -29,6 +31,7 @@
 #'	    \item \code{ind2} The second most likely cluster assignment for each observation. 
 #'	    \item \code{lik} The (weighted) likelihood of the actual cluster assignment of each observation. 
 #'	    \item \code{lik2} The (weighted) likelihood of the second best cluster assignment of each observation. 
+#'	    \item \code{loglik}, \code{loglik2} The logarithms of \code{lik} and \code{lik2}; the discriminant factors are computed from these. 
 #'	    \item \code{assignfact} The factor \code{log(disc/disc2)}. 
 #'	    \item \code{threshold} The threshold used for deciding whether \code{assignfact} indicates a "doubtful" assignment. 
 #'	    \item \code{mean.DiscrFact} A vector of length \code{k + 1} containing the mean discriminant 
@@ -45,58 +48,79 @@ DiscrFact <- function(x, threshold=1/10)
     if (!any (class (x) == "tclust"))
       stop ("parameter x: expected object of type \x22tclust\x22")
 
-    p <- x$int$dim[2]
-    alpha <- x$par$alpha
-    n <- nrow(x$par$x)
-    
-    ll <- matrix(nrow=n, ncol=x$k)
-    lik <- lik2 <- ind <- array (NA, n)
+    X <- as.matrix(x$par$x)
+    n <- nrow(X)
+    k <- x$k
 
-    no.trim = floor(n*(1-alpha))
-
-    for(k in 1:x$k)
-      ll[,k] <- (x$size[k] / no.trim) * dmvnrm(x$par$x, x$centers[,k], as.matrix(x$cov[,,k]))
+    ## Log of the weighted component densities log(w_j) + log(phi(x_i; m_j, S_j)).
+    ##  - computed on the log scale: the densities underflow to 0 in higher dimensions
+    ##  - with the weights used in the fit (x$weights), which differ from
+    ##    size/no.trim e.g. when equal.weights=TRUE
+    w <- x$weights[1:k] / sum(x$weights[1:k])
+    ll <- matrix(nrow=n, ncol=k)
+    for(j in 1:k)
+      ll[, j] <- log(w[j]) + .logdmvnrm(X, x$centers[, j], as.matrix(x$cov[, , j]))
 
     llo <- apply(-ll, 1, order)         # the row-wise order of matrix ll 
     if(!is.matrix(llo))
       llo <- matrix(llo, ncol=nrow(ll)) # -> transposed..
 
-    lik <- ll[cbind (1:n, llo[1, ])]
-    ind <- llo[1,]
+    loglik <- ll[cbind(1:n, llo[1, ])]
+    ind <- llo[1, ]
 
     if(nrow(llo) >= 2) {
-      lik2 <- ll[cbind(1:n, llo[2, ])]
-      ind2 <- llo[2,]
+      loglik2 <- ll[cbind(1:n, llo[2, ])]
+      ind2 <- llo[2, ]
     } else {
-      ind2 <- rep (0, n)
-      lik2 <- lik * threshold
-     }
+      ind2 <- rep(0, n)
+      loglik2 <- loglik + log(threshold)
+    }
 
-    mropt <- sort(lik)[n - floor (n * (1 - alpha)) + 1] 
-    idx.out <- lik < mropt
+    ## Trimming decisions
+    if(identical(x$par$opt, "MIXT")) {
+      ## MIXT trims by the mixture density: take the trimmed set from the fit and
+      ##  compare the mixture log-density of each trimmed observation with the
+      ##  smallest one among the non-trimmed observations.
+      idx.out <- x$cluster == 0
+      m <- apply(ll, 1, max)
+      logmix <- m + log(rowSums(exp(ll - m)))
+      logmropt <- if(any(!idx.out)) min(logmix[!idx.out]) else max(logmix)
+      loglik2[idx.out] <- logmix[idx.out]
+    } else {
+      ## HARD trims by the largest weighted component density
+      logmropt <- sort(loglik)[n - floor(n * (1 - x$par$alpha)) + 1]
+      idx.out <- loglik < logmropt
+      loglik2[idx.out] <- loglik[idx.out]
+    }
 
     ind2[idx.out] <- ind[idx.out]
-    lik2[idx.out] <- lik[idx.out]
-    lik[idx.out] <- mropt
+    loglik[idx.out] <- logmropt
     ind[idx.out] <- 0
 
-    assignfact <- log(lik2 / lik)
+    assignfact <- loglik2 - loglik      # = log(lik2 / lik)
     idx.fin <- is.finite(assignfact)
     ylimmin <- min(assignfact[idx.fin]) * 1.5
     assignfact[!idx.fin] <- ylimmin * 2
 
-    mean.DiscrFact <- array(,x$k)
-    for (i in 0:x$k)
+    mean.DiscrFact <- array(, k + 1)
+    for (i in 0:k)
       mean.DiscrFact[i + 1] = mean(assignfact[ind == i])
       
-    names(mean.DiscrFact) <- c ("O", 1:x$k)
+    names(mean.DiscrFact) <- c ("O", 1:k)
 
     ret <- list(x=x, ylimmin=ylimmin, ind=ind, ind2=ind2, assignfact=assignfact, 
-            lik=lik, lik2=lik2, threshold=log(threshold), 
-            mean.DiscrFact=mean.DiscrFact)
+            lik=exp(loglik), lik2=exp(loglik2), loglik=loglik, loglik2=loglik2,
+            threshold=log(threshold), mean.DiscrFact=mean.DiscrFact)
     class (ret) <- "DiscrFact"
     ret
   }
+
+## log of the multivariate normal density for the rows of X
+.logdmvnrm <- function(X, mu, S)
+{
+    logdet <- as.numeric(determinant(S, logarithm=TRUE)$modulus)
+    -0.5 * (ncol(X) * log(2 * pi) + logdet + mahalanobis(X, center=mu, cov=S))
+}
 
 #' @rdname DiscrFact
 #' @exportS3Method print DiscrFact
@@ -200,7 +224,8 @@ plot_DiscrFact_p2 <- function(x, xlab="Discriminant Factor", ylab="Clusters", ma
 
   axis(side=1)
 
-  cs <- c(0, cumsum(c(x$x$int$dim[1] - sum(x$x$size), x$x$size)))
+  ## group sizes as plotted (for MIXT x$x$size are sums of posterior probabilities)
+  cs <- c(0, cumsum(tabulate(x$ind + 1, nbins = x$x$k + 1)))
 
   {
     ylines <- cs[-1]
