@@ -6,11 +6,12 @@ importFrom("stats", "heatmap", "princomp", "qchisq", "cov")
 importFrom("stats", "mahalanobis", "qnorm", "quantile", "sd")
 importFrom("stats", "density")
 importFrom("utils", "flush.console", "setTxtProgressBar", "txtProgressBar")
-importFrom("grDevices", "dev.interactive", "n2mfrow", "grey")
+importFrom("grDevices", "dev.interactive", "n2mfrow", "grey", "rgb")
 importFrom("graphics", "barplot", "layout", "legend", "lines", "par", "text")
 importFrom("graphics", "axis", "box", "mtext", "plot.new", "points", "title")
 importFrom("graphics", "abline", "polygon")
 importFrom("graphics", "boxplot", "pairs")
+importFrom("graphics", "plot.window", "segments")
 importFrom("MASS", "mvrnorm")
 importFrom("parallel", "detectCores", "makeCluster", "stopCluster")
 importFrom("methods", "is")
@@ -35,6 +36,7 @@ export(
 #    plot_DiscrFact_p2,
 #    plot_DiscrFact_p3,
     ctlcurves,
+    carbikeplot,
     print.ctlcurves,
     plot.ctlcurves,
     
