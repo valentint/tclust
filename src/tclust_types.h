@@ -19,6 +19,8 @@ struct params {
   double restr_fact;  // Level of constraint (of eigenvalues or determinants)
   double cshape;      // Level of constraint of the eigenvalues when deterC=true
   Rcpp::String opt;   // Model of estimate, can be "HARD" for hard assignment or "MIXTURE" for mixture assignment
+  int cpc = 0;           // Number of common principal axes (0 = no constraint), only with the eigenvalue restriction
+  bool cpcmajor = false; // Require the (single) common axis to be every cluster's major axis
 };
 
 // Cluster information
@@ -98,6 +100,12 @@ inline GPCMPars parsePars(const Rcpp::List& pa)
 
     return x;
 }
+
+// Common principal axes constraint (restrcommonpc.cpp)
+void restrcommonpc(const arma::cube& Sigma, const arma::vec& niini, int ncomp, bool majoraxis,
+                   arma::cube& U, arma::mat& Lambda,
+                   bool& feasible, arma::vec& margin, arma::vec& ucommon,
+                   int ngrid = 4000, int niter = 200);
 
 namespace Rcpp {
 

@@ -105,6 +105,21 @@
 #'  such that the first l clusters (l <= k) always have at least one observation.
 #' @param trace Defines the tracing level, which is set to 0 by default. Tracing level 1 
 #'  gives additional information on the stage of the iterative process.
+#' @param cpc Number of common principal axes, an integer between 0 and p-1. The default 
+#'  \code{cpc=0} imposes no constraint. With \code{cpc=q>0} the first q eigenvectors of 
+#'  the cluster scatter matrices are forced to be identical for all clusters, while the 
+#'  remaining p-q eigenvectors and all eigenvalues are estimated separately for each 
+#'  cluster; the eigenvalue restriction defined by \code{restr.fact} is applied as usual. 
+#'  By default (\code{cpcmajor=FALSE}) the common axes are the leading eigenvectors of the 
+#'  pooled scatter matrix of the non-trimmed observations. Can only be used with 
+#'  \code{restr="eigen"} and when \code{pars} is not specified. See Details.
+#' @param cpcmajor A logical value, only allowed together with \code{cpc=1}. If \code{TRUE}, 
+#'  the common axis is in addition required to be the major (largest-eigenvalue) axis of 
+#'  every cluster: it is chosen among the directions which are the major axis of all 
+#'  clusters, as the one maximizing the pooled variance. If no such direction exists 
+#'  (possible with three or more clusters), the direction with the best worst-case margin 
+#'  is used. For p=2 the direction is found by an exact grid search, for p>2 by a 
+#'  heuristic random search, which uses the random number generator.
 #'
 #' @param ... further parameters to be passed to underlying functions
 #' @return The function returns the following values:
@@ -181,6 +196,17 @@
 #'  while \code{equal.weights=FALSE} admits possible different prior probabilities for 
 #'  the components and it can easily return empty clusters when the number of 
 #'  clusters is greater than apparently needed.
+#'
+#' Common principal axes (\code{cpc > 0}) impose a partial common principal components 
+#'  model (Flury, 1988): the clusters share the orientation of their first \code{cpc} 
+#'  axes, while their sizes, shapes and remaining axes may differ. The common axes are 
+#'  recomputed in every concentration step from the non-trimmed observations only. With 
+#'  the default \code{cpcmajor=FALSE} they maximize the pooled explained variance, so a 
+#'  common axis need not be the major axis of every cluster: for a cluster whose own 
+#'  orientation is far from that of the larger clusters it can become a minor axis. 
+#'  Setting \code{cpcmajor=TRUE} (with \code{cpc=1}) excludes this. The number of 
+#'  parameters used for the information criteria (\code{MIXMIX}, \code{MIXCLA}, 
+#'  \code{CLACLA}) does not take the common axes into account.
 #' 
 #' @author Javier Crespo Guerrero, Luis Angel Garcia Escudero, Agustin Mayo Iscar.
 #' 
@@ -201,6 +227,9 @@
 #' García-Escudero, L. A., and Mayo-Íscar, A. and Riani, M. (2020). Model-based 
 #'  clustering with determinant-and-shape constraint. Statistics and Computing, 
 #'  30, 1363--1380.] 
+#'
+#' Flury, B. (1988). Common Principal Components and Related Multivariate Models. 
+#'  Wiley, New York.
 #' @export
 #'
 #' @examples
@@ -311,6 +340,46 @@
 #'  (clus <- tclust(x, k = 2, alpha = 0.1, restr = "GPCM", pars = "EEE"))
 #'  plot(clus, main="/p")
 #'
+#'  ##--- EXAMPLE 7: common principal axes ------------------
+#'  ## Two elongated groups with (nearly) the same orientation of 45 degrees,
+#'  ##  plus scattered background noise and a small concentrated contamination
+#'  set.seed(2)
+#'  rot <- function(theta) matrix(c(cos(theta), sin(theta), -sin(theta), cos(theta)), 2)
+#'  R2 <- rot(49 * pi / 180)
+#'  x <- rbind(MASS::mvrnorm(600, c(0, 0), matrix(c(1, 0.9, 0.9, 1), 2)),
+#'             MASS::mvrnorm(100, c(5, 5), R2 %*% diag(c(0.285, 0.015)) %*% t(R2)),
+#'             matrix(runif(20, -4, 6), ncol = 2),
+#'             MASS::mvrnorm(15, c(9, -3), 0.3 * diag(2)))
+#'
+#'  ## Angle (in degrees) of the major axis of a covariance matrix
+#'  major_angle <- function(S) {
+#'      e <- eigen(S, symmetric = TRUE)$vectors[, 1]
+#'      (atan2(e[2], e[1]) * 180 / pi) %% 180
+#'  }
+#'  clus0 <- tclust(x, k = 2, alpha = 0.15, restr.fact = 1000)
+#'  clus1 <- tclust(x, k = 2, alpha = 0.15, restr.fact = 1000, cpc = 1)
+#'  apply(clus0$cov, 3, major_angle)    # each cluster has its own orientation
+#'  apply(clus1$cov, 3, major_angle)    # one common major axis
+#'
+#'  ##--- EXAMPLE 8: common axis which is every cluster's major axis ---
+#'  ## The smaller group is oriented at 110 degrees, far from the 45 degrees
+#'  ##  of the larger one
+#'  set.seed(2)
+#'  R2 <- rot(110 * pi / 180)
+#'  x <- rbind(MASS::mvrnorm(600, c(0, 0), matrix(c(1, 0.9, 0.9, 1), 2)),
+#'             MASS::mvrnorm(100, c(4, -1), R2 %*% diag(c(0.2, 0.02)) %*% t(R2)),
+#'             matrix(runif(20, -4, 7), ncol = 2),
+#'             MASS::mvrnorm(15, c(9, -4), 0.3 * diag(2)))
+#'
+#'  ## With cpc = 1 the common axis follows the larger cluster and becomes
+#'  ##  the minor axis of the smaller one: the major axes differ by 90 degrees
+#'  clus1 <- tclust(x, k = 2, alpha = 0.15, restr.fact = 1000, cpc = 1)
+#'  apply(clus1$cov, 3, major_angle)
+#'
+#'  ## With cpcmajor = TRUE the common axis is the major axis of both clusters
+#'  clus2 <- tclust(x, k = 2, alpha = 0.15, restr.fact = 1000, cpc = 1, cpcmajor = TRUE)
+#'  apply(clus2$cov, 3, major_angle)
+#'
 #' }
 #'
 
@@ -320,12 +389,14 @@ tclust <- function(x, k, alpha=0.05, nstart=500, niter1=3, niter2=20, nkeep=5, i
                    opt=c("HARD", "MIXT"),
                    center=FALSE, scale=FALSE, store_x=TRUE, 
                    parallel=FALSE, n.cores=-1, 
-                   zero_tol=1e-16, drop.empty.clust=TRUE, trace=0)  {
+                   zero_tol=1e-16, drop.empty.clust=TRUE, trace=0,
+                   cpc=0, cpcmajor=FALSE)  {
     
     restr <- match.arg(restr)
     opt <- match.arg(opt)
     restrC <- ifelse(restr=="GPCM", 1, 0)
     deterC <- restr == "deter"
+    pars.given <- !missing(pars)
 
     if(!missing(iter.max)) {
         warning("The parameter 'iter.max' is deprecated, please read the help and use the combination of 'niter1', 'niter2', 'nkeep'.")
@@ -377,7 +448,8 @@ tclust <- function(x, k, alpha=0.05, nstart=500, niter1=3, niter2=20, nkeep=5, i
         restr=restr, restr.C=restrC, deter.C=deterC, restr.fact=restr.fact, cshape=cshape, pars=pars, opt=opt,
         equal.weights=equal.weights, center=center, scale=scale,
 #           fuzzy=fuzzy, m=m, 
-        zero_tol=zero_tol, drop.empty.clust=drop.empty.clust, trace=trace, store_x=store_x)
+        zero_tol=zero_tol, drop.empty.clust=drop.empty.clust, trace=trace, store_x=store_x,
+        cpc=cpc, cpcmajor=cpcmajor)
               
     ## Initial checks
     
@@ -392,6 +464,22 @@ tclust <- function(x, k, alpha=0.05, nstart=500, niter1=3, niter2=20, nkeep=5, i
 
     parlist$n <- n <- nrow(x)
     parlist$p <- p <- ncol(x)
+
+    ## Common principal axes
+    if(!is.numeric(cpc) || length(cpc) != 1 || is.na(cpc) || cpc < 0 || cpc != round(cpc))
+        stop("Parameter cpc: must be a single integer >= 0")
+    if(!is.logical(cpcmajor) || length(cpcmajor) != 1 || is.na(cpcmajor))
+        stop("Parameter cpcmajor: must be a logical TRUE or FALSE")
+    if(cpc > 0) {
+        if(restr != "eigen")
+            stop("Parameter cpc: common principal axes can only be used with restr=\"eigen\"")
+        if(pars.given)
+            stop("Parameter cpc: common principal axes cannot be used together with 'pars'")
+        if(cpc > p - 1)
+            stop("Parameter cpc: must be an integer between 1 and p-1 (number of variables minus 1)")
+    }
+    if(cpcmajor && cpc != 1)
+        stop("Parameter cpcmajor: cpcmajor=TRUE requires cpc=1, the major axis only has meaning for a single common direction")
             
     scaled <- myscale(x, center=center, scale=scale)
     x <- scaled$x
@@ -439,7 +527,7 @@ tclust <- function(x, k, alpha=0.05, nstart=500, niter1=3, niter2=20, nkeep=5, i
     
     for(j in 1:nstart) {
       assig_obj <- tclust_c1(x, k, alpha, restrC=restrC, deterC=deterC, restr.fact, cshape=cshape, pars,
-        niter1, opt, equal.weights, zero_tol)                                                                   # niter1 steps!
+        niter1, opt, equal.weights, zero_tol, cpc=cpc, cpcmajor=cpcmajor)                                                                   # niter1 steps!
       cluster.ini[[j]] <- assig_obj$cluster
       obj.ini[j] <- assig_obj$obj
       if(!is.null(assig_obj$posterior))
@@ -474,7 +562,7 @@ tclust <- function(x, k, alpha=0.05, nstart=500, niter1=3, niter2=20, nkeep=5, i
                             .multicombine = TRUE,
                             .inorder = F) %dopar% {
       assig_obj <- tclust_c1(x, k, alpha, restrC=restrC, deterC=deterC, restr.fact, cshape=cshape, pars,
-        niter1, opt, equal.weights, zero_tol)
+        niter1, opt, equal.weights, zero_tol, cpc=cpc, cpcmajor=cpcmajor)
       
       list(assig_obj$cluster, assig_obj$obj, assig_obj$posterior)
     }
@@ -510,7 +598,8 @@ tclust <- function(x, k, alpha=0.05, nstart=500, niter1=3, niter2=20, nkeep=5, i
     
     for(j in 1:nkeep){
         iter <- tclust_c2(x, k, best_assig_list[[j]], alpha, restrC=restrC, deterC=deterC, restr.fact, cshape=cshape, pars,
-            niter2, opt, equal.weights, zero_tol=1e-16, posterior_=best_post_list[[j]])
+            niter2, opt, equal.weights, zero_tol=1e-16, posterior_=best_post_list[[j]],
+            cpc=cpc, cpcmajor=cpcmajor)
         
         if(iter$obj > best_iter_obj){
             best_iter <- iter

@@ -1,3 +1,15 @@
+2026-12-27  Valentin Todorov  <valentin@todorov.at>
+    *
+    * R/tclust.R, src/tclust.cpp, src/tclust_types.h, src/restrcommonpc.cpp -
+    *   common principal axes constraint, ported from FSDA (tclust_pcc.m,
+    *   restrcommonpc.m): new arguments 'cpc' (number of common principal axes,
+    *   0 = no constraint) and 'cpcmajor' (the common axis must be every
+    *   cluster's major axis, only with cpc=1). Only with restr="eigen" and
+    *   without 'pars'. With the default cpc=0 the results are unchanged.
+    * tests/tcpc.R - tests for the new arguments and for the internal
+    *   function tclust_restrcommonpc()
+    *
+
 2026-12-04  Valentin Todorov  <valentin@todorov.at>
     *
 	* DESCRIPTION (Version): 2.2-6

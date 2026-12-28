@@ -372,14 +372,21 @@ void fRestr(iteration &iter, params &pa, GPCMPars &pars) {
         arma::cube u(pa.p, pa.p, pa.k); // Eigenvectors
         arma::mat d(pa.p, pa.k);        // Eigenvalues
     
-        for(int ki = 0; ki < pa.k; ki++) {
-    
-            arma::vec eigval;
-            arma::mat eigvec;
-            arma::eig_sym(eigval, eigvec, iter.cov.slice(ki));
+        if(pa.cpc > 0 && !pa.deterC && pa.p > 1) {
+            // Common principal axes: the first pa.cpc eigenvectors are shared by all clusters
+            bool feasible;
+            arma::vec margin, ucommon;
+            restrcommonpc(iter.cov, iter.size, pa.cpc, pa.cpcmajor, u, d, feasible, margin, ucommon);
+        } else {
+            for(int ki = 0; ki < pa.k; ki++) {
         
-            u.slice(ki) = eigvec;
-            d.col(ki) = eigval;
+                arma::vec eigval;
+                arma::mat eigvec;
+                arma::eig_sym(eigval, eigvec, iter.cov.slice(ki));
+            
+                u.slice(ki) = eigvec;
+                d.col(ki) = eigval;
+            }
         }
     
         d.elem(find(d < 0)).fill(0);  // all eigenvalue < 0 are assigned to 0, this issue appears for numerical errors
@@ -881,7 +888,8 @@ iteration tclust_c2(arma::mat x, int k, arma::uvec cluster, double alpha = 0.05,
                      int restrC=0, bool deterC=false, double restr_fact = 12, double cshape=1e10, Nullable<List> paList_ = R_NilValue,
                      int niter2 = 20, Rcpp::String opt = "HARD",
                      bool equal_weights = false, double zero_tol = 1e-16,
-                     Nullable<NumericMatrix> posterior_ = R_NilValue)
+                     Nullable<NumericMatrix> posterior_ = R_NilValue,
+                     int cpc = 0, bool cpcmajor = false)
 {
 
     int n = x.n_rows;
@@ -935,6 +943,8 @@ iteration tclust_c2(arma::mat x, int k, arma::uvec cluster, double alpha = 0.05,
     pa.restr_fact = restr_fact;
     pa.cshape = cshape;
     pa.opt = opt;
+    pa.cpc = cpc;
+    pa.cpcmajor = cpcmajor;
     
     iteration iter;
     iter.centers = arma::mat(k, p);
@@ -1004,7 +1014,8 @@ iteration tclust_c2(arma::mat x, int k, arma::uvec cluster, double alpha = 0.05,
 Rcpp::List tclust_c1(arma::mat x, int k, double alpha = 0.05,
                      int restrC=0, bool deterC=false, double restr_fact = 12, double cshape=1e10, Nullable<List> paList_ = R_NilValue,
                      int niter1 = 3, Rcpp::String opt = "HARD",
-                     bool equal_weights = false, double zero_tol = 1e-16)
+                     bool equal_weights = false, double zero_tol = 1e-16,
+                     int cpc = 0, bool cpcmajor = false)
 {
 
   int n = x.n_rows;
@@ -1031,6 +1042,8 @@ Rcpp::List tclust_c1(arma::mat x, int k, double alpha = 0.05,
   pa.restr_fact = restr_fact;
   pa.cshape = cshape;
   pa.opt = opt;
+  pa.cpc = cpc;
+  pa.cpcmajor = cpcmajor;
 
   iteration iter;
   iter.obj = 0.0,

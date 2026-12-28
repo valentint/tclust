@@ -26,6 +26,22 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// tclust_restrcommonpc
+Rcpp::List tclust_restrcommonpc(arma::cube Sigma, arma::vec niini, int ncomp, bool majoraxis, int ngrid, int niter);
+RcppExport SEXP _tclust_tclust_restrcommonpc(SEXP SigmaSEXP, SEXP niiniSEXP, SEXP ncompSEXP, SEXP majoraxisSEXP, SEXP ngridSEXP, SEXP niterSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< arma::cube >::type Sigma(SigmaSEXP);
+    Rcpp::traits::input_parameter< arma::vec >::type niini(niiniSEXP);
+    Rcpp::traits::input_parameter< int >::type ncomp(ncompSEXP);
+    Rcpp::traits::input_parameter< bool >::type majoraxis(majoraxisSEXP);
+    Rcpp::traits::input_parameter< int >::type ngrid(ngridSEXP);
+    Rcpp::traits::input_parameter< int >::type niter(niterSEXP);
+    rcpp_result_gen = Rcpp::wrap(tclust_restrcommonpc(Sigma, niini, ncomp, majoraxis, ngrid, niter));
+    return rcpp_result_gen;
+END_RCPP
+}
 // rlg_c1
 Rcpp::List rlg_c1(Rcpp::NumericMatrix x, Rcpp::NumericVector d, double alpha, int niter1);
 RcppExport SEXP _tclust_rlg_c1(SEXP xSEXP, SEXP dSEXP, SEXP alphaSEXP, SEXP niter1SEXP) {
@@ -56,8 +72,8 @@ BEGIN_RCPP
 END_RCPP
 }
 // tclust_c2
-iteration tclust_c2(arma::mat x, int k, arma::uvec cluster, double alpha, int restrC, bool deterC, double restr_fact, double cshape, Nullable<List> paList_, int niter2, Rcpp::String opt, bool equal_weights, double zero_tol, Nullable<NumericMatrix> posterior_);
-RcppExport SEXP _tclust_tclust_c2(SEXP xSEXP, SEXP kSEXP, SEXP clusterSEXP, SEXP alphaSEXP, SEXP restrCSEXP, SEXP deterCSEXP, SEXP restr_factSEXP, SEXP cshapeSEXP, SEXP paList_SEXP, SEXP niter2SEXP, SEXP optSEXP, SEXP equal_weightsSEXP, SEXP zero_tolSEXP, SEXP posterior_SEXP) {
+iteration tclust_c2(arma::mat x, int k, arma::uvec cluster, double alpha, int restrC, bool deterC, double restr_fact, double cshape, Nullable<List> paList_, int niter2, Rcpp::String opt, bool equal_weights, double zero_tol, Nullable<NumericMatrix> posterior_, int cpc, bool cpcmajor);
+RcppExport SEXP _tclust_tclust_c2(SEXP xSEXP, SEXP kSEXP, SEXP clusterSEXP, SEXP alphaSEXP, SEXP restrCSEXP, SEXP deterCSEXP, SEXP restr_factSEXP, SEXP cshapeSEXP, SEXP paList_SEXP, SEXP niter2SEXP, SEXP optSEXP, SEXP equal_weightsSEXP, SEXP zero_tolSEXP, SEXP posterior_SEXP, SEXP cpcSEXP, SEXP cpcmajorSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -75,13 +91,15 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< bool >::type equal_weights(equal_weightsSEXP);
     Rcpp::traits::input_parameter< double >::type zero_tol(zero_tolSEXP);
     Rcpp::traits::input_parameter< Nullable<NumericMatrix> >::type posterior_(posterior_SEXP);
-    rcpp_result_gen = Rcpp::wrap(tclust_c2(x, k, cluster, alpha, restrC, deterC, restr_fact, cshape, paList_, niter2, opt, equal_weights, zero_tol, posterior_));
+    Rcpp::traits::input_parameter< int >::type cpc(cpcSEXP);
+    Rcpp::traits::input_parameter< bool >::type cpcmajor(cpcmajorSEXP);
+    rcpp_result_gen = Rcpp::wrap(tclust_c2(x, k, cluster, alpha, restrC, deterC, restr_fact, cshape, paList_, niter2, opt, equal_weights, zero_tol, posterior_, cpc, cpcmajor));
     return rcpp_result_gen;
 END_RCPP
 }
 // tclust_c1
-Rcpp::List tclust_c1(arma::mat x, int k, double alpha, int restrC, bool deterC, double restr_fact, double cshape, Nullable<List> paList_, int niter1, Rcpp::String opt, bool equal_weights, double zero_tol);
-RcppExport SEXP _tclust_tclust_c1(SEXP xSEXP, SEXP kSEXP, SEXP alphaSEXP, SEXP restrCSEXP, SEXP deterCSEXP, SEXP restr_factSEXP, SEXP cshapeSEXP, SEXP paList_SEXP, SEXP niter1SEXP, SEXP optSEXP, SEXP equal_weightsSEXP, SEXP zero_tolSEXP) {
+Rcpp::List tclust_c1(arma::mat x, int k, double alpha, int restrC, bool deterC, double restr_fact, double cshape, Nullable<List> paList_, int niter1, Rcpp::String opt, bool equal_weights, double zero_tol, int cpc, bool cpcmajor);
+RcppExport SEXP _tclust_tclust_c1(SEXP xSEXP, SEXP kSEXP, SEXP alphaSEXP, SEXP restrCSEXP, SEXP deterCSEXP, SEXP restr_factSEXP, SEXP cshapeSEXP, SEXP paList_SEXP, SEXP niter1SEXP, SEXP optSEXP, SEXP equal_weightsSEXP, SEXP zero_tolSEXP, SEXP cpcSEXP, SEXP cpcmajorSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -97,7 +115,9 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< Rcpp::String >::type opt(optSEXP);
     Rcpp::traits::input_parameter< bool >::type equal_weights(equal_weightsSEXP);
     Rcpp::traits::input_parameter< double >::type zero_tol(zero_tolSEXP);
-    rcpp_result_gen = Rcpp::wrap(tclust_c1(x, k, alpha, restrC, deterC, restr_fact, cshape, paList_, niter1, opt, equal_weights, zero_tol));
+    Rcpp::traits::input_parameter< int >::type cpc(cpcSEXP);
+    Rcpp::traits::input_parameter< bool >::type cpcmajor(cpcmajorSEXP);
+    rcpp_result_gen = Rcpp::wrap(tclust_c1(x, k, alpha, restrC, deterC, restr_fact, cshape, paList_, niter1, opt, equal_weights, zero_tol, cpc, cpcmajor));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -215,10 +235,11 @@ END_RCPP
 
 static const R_CallMethodDef CallEntries[] = {
     {"_tclust_tclust_restrSigmaGPCM", (DL_FUNC) &_tclust_tclust_restrSigmaGPCM, 4},
+    {"_tclust_tclust_restrcommonpc", (DL_FUNC) &_tclust_tclust_restrcommonpc, 6},
     {"_tclust_rlg_c1", (DL_FUNC) &_tclust_rlg_c1, 4},
     {"_tclust_rlg_c2", (DL_FUNC) &_tclust_rlg_c2, 5},
-    {"_tclust_tclust_c2", (DL_FUNC) &_tclust_tclust_c2, 14},
-    {"_tclust_tclust_c1", (DL_FUNC) &_tclust_tclust_c1, 12},
+    {"_tclust_tclust_c2", (DL_FUNC) &_tclust_tclust_c2, 16},
+    {"_tclust_tclust_c1", (DL_FUNC) &_tclust_tclust_c1, 14},
     {"_tclust_tclust_restr2_eigenv", (DL_FUNC) &_tclust_tclust_restr2_eigenv, 4},
     {"_tclust_tclust_restr2_deter_old", (DL_FUNC) &_tclust_tclust_restr2_deter_old, 4},
     {"_tclust_tclust_restr2_deter", (DL_FUNC) &_tclust_tclust_restr2_deter, 5},

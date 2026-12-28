@@ -5,6 +5,10 @@ tclust_restrSigmaGPCM <- function(SigmaB, niini, paList, trace = FALSE) {
     .Call(`_tclust_tclust_restrSigmaGPCM`, SigmaB, niini, paList, trace)
 }
 
+tclust_restrcommonpc <- function(Sigma, niini, ncomp = 1L, majoraxis = FALSE, ngrid = 4000L, niter = 200L) {
+    .Call(`_tclust_tclust_restrcommonpc`, Sigma, niini, ncomp, majoraxis, ngrid, niter)
+}
+
 rlg_c1 <- function(x, d, alpha = 0.05, niter1 = 3L) {
     .Call(`_tclust_rlg_c1`, x, d, alpha, niter1)
 }
@@ -13,12 +17,12 @@ rlg_c2 <- function(x, d, cluster, alpha = 0.05, niter2 = 20L) {
     .Call(`_tclust_rlg_c2`, x, d, cluster, alpha, niter2)
 }
 
-tclust_c2 <- function(x, k, cluster, alpha = 0.05, restrC = 0L, deterC = FALSE, restr_fact = 12, cshape = 1e10, paList_ = NULL, niter2 = 20L, opt = "HARD", equal_weights = FALSE, zero_tol = 1e-16, posterior_ = NULL) {
-    .Call(`_tclust_tclust_c2`, x, k, cluster, alpha, restrC, deterC, restr_fact, cshape, paList_, niter2, opt, equal_weights, zero_tol, posterior_)
+tclust_c2 <- function(x, k, cluster, alpha = 0.05, restrC = 0L, deterC = FALSE, restr_fact = 12, cshape = 1e10, paList_ = NULL, niter2 = 20L, opt = "HARD", equal_weights = FALSE, zero_tol = 1e-16, posterior_ = NULL, cpc = 0L, cpcmajor = FALSE) {
+    .Call(`_tclust_tclust_c2`, x, k, cluster, alpha, restrC, deterC, restr_fact, cshape, paList_, niter2, opt, equal_weights, zero_tol, posterior_, cpc, cpcmajor)
 }
 
-tclust_c1 <- function(x, k, alpha = 0.05, restrC = 0L, deterC = FALSE, restr_fact = 12, cshape = 1e10, paList_ = NULL, niter1 = 3L, opt = "HARD", equal_weights = FALSE, zero_tol = 1e-16) {
-    .Call(`_tclust_tclust_c1`, x, k, alpha, restrC, deterC, restr_fact, cshape, paList_, niter1, opt, equal_weights, zero_tol)
+tclust_c1 <- function(x, k, alpha = 0.05, restrC = 0L, deterC = FALSE, restr_fact = 12, cshape = 1e10, paList_ = NULL, niter1 = 3L, opt = "HARD", equal_weights = FALSE, zero_tol = 1e-16, cpc = 0L, cpcmajor = FALSE) {
+    .Call(`_tclust_tclust_c1`, x, k, alpha, restrC, deterC, restr_fact, cshape, paList_, niter1, opt, equal_weights, zero_tol, cpc, cpcmajor)
 }
 
 tclust_restr2_eigenv <- function(autovalues, ni_ini, factor_e = 12, zero_tol = 1e-16) {

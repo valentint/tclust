@@ -29,7 +29,9 @@ tclust(
   n.cores = -1,
   zero_tol = 1e-16,
   drop.empty.clust = TRUE,
-  trace = 0
+  trace = 0,
+  cpc = 0,
+  cpcmajor = FALSE
 )
 }
 \arguments{
@@ -143,6 +145,23 @@ such that the first l clusters (l <= k) always have at least one observation.}
 
 \item{trace}{Defines the tracing level, which is set to 0 by default. Tracing level 1 
 gives additional information on the stage of the iterative process.}
+
+\item{cpc}{Number of common principal axes, an integer between 0 and p-1. The default 
+\code{cpc=0} imposes no constraint. With \code{cpc=q>0} the first q eigenvectors of 
+the cluster scatter matrices are forced to be identical for all clusters, while the 
+remaining p-q eigenvectors and all eigenvalues are estimated separately for each 
+cluster; the eigenvalue restriction defined by \code{restr.fact} is applied as usual. 
+By default (\code{cpcmajor=FALSE}) the common axes are the leading eigenvectors of the 
+pooled scatter matrix of the non-trimmed observations. Can only be used with 
+\code{restr="eigen"} and when \code{pars} is not specified. See Details.}
+
+\item{cpcmajor}{A logical value, only allowed together with \code{cpc=1}. If \code{TRUE}, 
+the common axis is in addition required to be the major (largest-eigenvalue) axis of 
+every cluster: it is chosen among the directions which are the major axis of all 
+clusters, as the one maximizing the pooled variance. If no such direction exists 
+(possible with three or more clusters), the direction with the best worst-case margin 
+is used. For p=2 the direction is found by an exact grid search, for p>2 by a 
+heuristic random search, which uses the random number generator.}
 }
 \value{
 The function returns the following values:
@@ -232,6 +251,17 @@ Cluster components with similar sizes are favoured when considering \code{equal.
  while \code{equal.weights=FALSE} admits possible different prior probabilities for 
  the components and it can easily return empty clusters when the number of 
  clusters is greater than apparently needed.
+
+Common principal axes (\code{cpc > 0}) impose a partial common principal components 
+ model (Flury, 1988): the clusters share the orientation of their first \code{cpc} 
+ axes, while their sizes, shapes and remaining axes may differ. The common axes are 
+ recomputed in every concentration step from the non-trimmed observations only. With 
+ the default \code{cpcmajor=FALSE} they maximize the pooled explained variance, so a 
+ common axis need not be the major axis of every cluster: for a cluster whose own 
+ orientation is far from that of the larger clusters it can become a minor axis. 
+ Setting \code{cpcmajor=TRUE} (with \code{cpc=1}) excludes this. The number of 
+ parameters used for the information criteria (\code{MIXMIX}, \code{MIXCLA}, 
+ \code{CLACLA}) does not take the common axes into account.
 }
 \examples{
 
@@ -341,6 +371,46 @@ Cluster components with similar sizes are favoured when considering \code{equal.
  (clus <- tclust(x, k = 2, alpha = 0.1, restr = "GPCM", pars = "EEE"))
  plot(clus, main="/p")
 
+ ##--- EXAMPLE 7: common principal axes ------------------
+ ## Two elongated groups with (nearly) the same orientation of 45 degrees,
+ ##  plus scattered background noise and a small concentrated contamination
+ set.seed(2)
+ rot <- function(theta) matrix(c(cos(theta), sin(theta), -sin(theta), cos(theta)), 2)
+ R2 <- rot(49 * pi / 180)
+ x <- rbind(MASS::mvrnorm(600, c(0, 0), matrix(c(1, 0.9, 0.9, 1), 2)),
+            MASS::mvrnorm(100, c(5, 5), R2 \%*\% diag(c(0.285, 0.015)) \%*\% t(R2)),
+            matrix(runif(20, -4, 6), ncol = 2),
+            MASS::mvrnorm(15, c(9, -3), 0.3 * diag(2)))
+
+ ## Angle (in degrees) of the major axis of a covariance matrix
+ major_angle <- function(S) {
+     e <- eigen(S, symmetric = TRUE)$vectors[, 1]
+     (atan2(e[2], e[1]) * 180 / pi) \%\% 180
+ }
+ clus0 <- tclust(x, k = 2, alpha = 0.15, restr.fact = 1000)
+ clus1 <- tclust(x, k = 2, alpha = 0.15, restr.fact = 1000, cpc = 1)
+ apply(clus0$cov, 3, major_angle)    # each cluster has its own orientation
+ apply(clus1$cov, 3, major_angle)    # one common major axis
+
+ ##--- EXAMPLE 8: common axis which is every cluster's major axis ---
+ ## The smaller group is oriented at 110 degrees, far from the 45 degrees
+ ##  of the larger one
+ set.seed(2)
+ R2 <- rot(110 * pi / 180)
+ x <- rbind(MASS::mvrnorm(600, c(0, 0), matrix(c(1, 0.9, 0.9, 1), 2)),
+            MASS::mvrnorm(100, c(4, -1), R2 \%*\% diag(c(0.2, 0.02)) \%*\% t(R2)),
+            matrix(runif(20, -4, 7), ncol = 2),
+            MASS::mvrnorm(15, c(9, -4), 0.3 * diag(2)))
+
+ ## With cpc = 1 the common axis follows the larger cluster and becomes
+ ##  the minor axis of the smaller one: the major axes differ by 90 degrees
+ clus1 <- tclust(x, k = 2, alpha = 0.15, restr.fact = 1000, cpc = 1)
+ apply(clus1$cov, 3, major_angle)
+
+ ## With cpcmajor = TRUE the common axis is the major axis of both clusters
+ clus2 <- tclust(x, k = 2, alpha = 0.15, restr.fact = 1000, cpc = 1, cpcmajor = TRUE)
+ apply(clus2$cov, 3, major_angle)
+
 }
 
 }
@@ -359,7 +429,10 @@ García-Escudero, L. A., Gordaliza, A. and Mayo-Íscar, A. (2014). A constrained
 
 García-Escudero, L. A., and Mayo-Íscar, A. and Riani, M. (2020). Model-based 
  clustering with determinant-and-shape constraint. Statistics and Computing, 
- 30, 1363--1380.]
+ 30, 1363--1380.] 
+
+Flury, B. (1988). Common Principal Components and Related Multivariate Models. 
+ Wiley, New York.
 }
 \author{
 Javier Crespo Guerrero, Luis Angel Garcia Escudero, Agustin Mayo Iscar.

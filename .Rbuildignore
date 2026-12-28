@@ -15,7 +15,7 @@
 ^SETUP\.md$
 ^\.claude$
 ^tools/debug$
-^\.Rlib-debug$
+^\.Rlib-.*$
 ^\.Rhistory$
 ^.*\.patch$
 ^tclust_.*\.tar\.gz$

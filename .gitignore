@@ -47,7 +47,7 @@ README.Rmd
 
 
 # Local debug build and debugging output
-.Rlib-debug/
+.Rlib-*/
 tools/debug/*.log
 wine_silhouette.pdf
 Rplots.pdf
