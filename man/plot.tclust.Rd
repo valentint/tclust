@@ -55,6 +55,13 @@ The plot method for classes \code{tclust} and \code{tkmeans}.
  \item \code{tol.col, tol.lty, tol.lwd} Vectors of length k or 1 containing 
      the \code{col}, \code{lty} and \code{lwd} arguments for the tolerance 
      ellipses/lines.
+ \item \code{ellipsetype} Which covariance matrices the tolerance ellipses (lines in 
+     one dimension) are drawn from: \code{"fitted"} (default) uses the fitted, constrained 
+     centers and covariance matrices of the \code{tclust} object, so the plot shows the 
+     effect of every restriction applied in the fit (\code{restr.fact}, \code{restr}, 
+     \code{cpc}); \code{"empirical"} uses the sample mean and covariance matrix of the 
+     observations assigned to each cluster, ignoring all restrictions. Clusters with fewer 
+     than three assigned observations get no empirical ellipse.
 }
 }
 
@@ -71,6 +78,13 @@ The plot method for classes \code{tclust} and \code{tkmeans}.
  plot (a, labels = "observation")
  plot (a, labels = "cluster")
  plot (a, by.cluster = TRUE)
+
+ ## Ellipses from the fitted (constrained) and from the empirical covariances
+ a1 <- tclust(x, k = 2, alpha = 0.1, restr.fact = 1)
+ op <- par(mfrow = c(1, 2))
+ plot(a1, ellipsetype = "fitted", main = "fitted")
+ plot(a1, ellipsetype = "empirical", main = "empirical")
+ par(op)
  #--- EXAMPLE 2------------------------------
  sig <- diag (2)
  cen <- rep (1, 2)

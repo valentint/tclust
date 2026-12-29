@@ -45,6 +45,13 @@
 #'  \item \code{tol.col, tol.lty, tol.lwd} Vectors of length k or 1 containing 
 #'      the \code{col}, \code{lty} and \code{lwd} arguments for the tolerance 
 #'      ellipses/lines.
+#'  \item \code{ellipsetype} Which covariance matrices the tolerance ellipses (lines in 
+#'      one dimension) are drawn from: \code{"fitted"} (default) uses the fitted, constrained 
+#'      centers and covariance matrices of the \code{tclust} object, so the plot shows the 
+#'      effect of every restriction applied in the fit (\code{restr.fact}, \code{restr}, 
+#'      \code{cpc}); \code{"empirical"} uses the sample mean and covariance matrix of the 
+#'      observations assigned to each cluster, ignoring all restrictions. Clusters with fewer 
+#'      than three assigned observations get no empirical ellipse.
 #' }
 #'
 #' @examples
@@ -61,6 +68,13 @@
 #'  plot (a, labels = "observation")
 #'  plot (a, labels = "cluster")
 #'  plot (a, by.cluster = TRUE)
+#'
+#'  ## Ellipses from the fitted (constrained) and from the empirical covariances
+#'  a1 <- tclust(x, k = 2, alpha = 0.1, restr.fact = 1)
+#'  op <- par(mfrow = c(1, 2))
+#'  plot(a1, ellipsetype = "fitted", main = "fitted")
+#'  plot(a1, ellipsetype = "empirical", main = "empirical")
+#'  par(op)
 
 #'  #--- EXAMPLE 2------------------------------
 #'  sig <- diag (2)
@@ -99,8 +113,9 @@ plot.tkmeans <- function(x,  ...) {
 
 .plot.tclust.1d <-
 function (x, xlab, ylab, xlim, ylim, tol = 0.95, tol.lwd = 1, tol.lty = 3, tol.col,
-          jitter.y = FALSE, ...)
+          jitter.y = FALSE, ellipsetype = c("fitted", "empirical"), ...)
 {
+  ellipsetype <- match.arg(ellipsetype)
   if (x$int$dim[2] != 1)
     stop ("tclust object of dimension 1 expected.")
   
@@ -132,15 +147,25 @@ function (x, xlab, ylab, xlim, ylim, tol = 0.95, tol.lwd = 1, tol.lty = 3, tol.c
     tol.fact <- NULL
 
   x.c = as.numeric (x$centers)
-  if (!is.null (x$cov))		## tkmeans- objects don't have cov-info
+  x.tc <- x.c                   ## centers of the tolerance intervals
+  if (ellipsetype == "empirical")
   {
-	  x.sd = sqrt (as.numeric (x$cov))
+    xs <- as.numeric (x$par$x)
+    emp <- sapply (1:x$k, function (k) {
+      xk <- xs[x$cluster == k]
+      if (length (xk) < 3) c (NA, NA) else c (mean (xk), sd (xk))
+    })
+    x.tc <- emp[1, ]
+  }
+  if (!is.null (x$cov) || ellipsetype == "empirical")		## tkmeans- objects don't have cov-info
+  {
+	  x.sd = if (ellipsetype == "empirical") emp[2, ] else sqrt (as.numeric (x$cov))
 
 	  if (missing (xlim))
 	  {
 		xlim <- range (x$par$x)
 		if (!is.null (tol.fact))
-		  xlim <- range (xlim, x.c + x.sd * tol.fact, x.c - x.sd * tol.fact)
+		  xlim <- range (xlim, x.tc + x.sd * tol.fact, x.tc - x.sd * tol.fact, na.rm = TRUE)
 	  }
   }
   else
@@ -159,7 +184,7 @@ function (x, xlab, ylab, xlim, ylim, tol = 0.95, tol.lwd = 1, tol.lty = 3, tol.c
   .vline (x.c, 3, lty = 2, col = 1 + (1:x$k))    ##  cluster centers
 
 	if (!is.null (tol.fact) &&
-		!is.null (x$cov))		## tkmeans- objects don't have cov-info
+		(!is.null (x$cov) || ellipsetype == "empirical"))		## tkmeans- objects don't have cov-info
   {
     #tol.fact = sqrt(qchisq(tol, 1))
     if (missing (tol.col))
@@ -169,9 +194,9 @@ function (x, xlab, ylab, xlim, ylim, tol = 0.95, tol.lwd = 1, tol.lty = 3, tol.c
       
     tol.lty <- rep (tol.lty , x$k)
     tol.lwd <- rep (tol.lwd , x$k)   
-    .vline (x.c + x.sd * tol.fact, 2, col = tol.col, lwd = tol.lwd,
+    .vline (x.tc + x.sd * tol.fact, 2, col = tol.col, lwd = tol.lwd,
             lty = tol.lty)
-    .vline (x.c - x.sd * tol.fact, 2, col = tol.col, lwd = tol.lwd,
+    .vline (x.tc - x.sd * tol.fact, 2, col = tol.col, lwd = tol.lwd,
             lty = tol.lty)
   }
 }
@@ -181,7 +206,10 @@ function (x, xlab, ylab, xlim, ylim, tol = 0.95, tol.lwd = 1, tol.lty = 3, tol.c
 #######################
 
 .plot.tclust.2d <-
-function (x, xlab, ylab, tol=0.95, tol.lwd=1, tol.lty=3, tol.col=1, ...) {
+function (x, xlab, ylab, tol=0.95, tol.lwd=1, tol.lty=3, tol.col=1,
+          ellipsetype=c("fitted", "empirical"), ...) {
+    ellipsetype <- match.arg(ellipsetype)
+
     if(nrow (x$centers) != 2)
         stop ("tclust object of dimension 2 expected.")
 
@@ -204,16 +232,30 @@ function (x, xlab, ylab, tol=0.95, tol.lwd=1, tol.lty=3, tol.col=1, ...) {
     X <- cbind(x$par$x[, 1:2])
     .plot.tclust.0(x=x, X=X, xlab=xlab, ylab=ylab, axes=3, ...)
 
-    if(!is.null(x$cov) && is.numeric(tol) && length(tol) == 1 &&  0 < tol && tol < 1)
+    if((!is.null(x$cov) || ellipsetype == "empirical") &&
+        is.numeric(tol) && length(tol) == 1 &&  0 < tol && tol < 1)
     {
         tol.col <- rep(tol.col, x$k)
         tol.lty <- rep(tol.lty, x$k)
         tol.lwd <- rep(tol.lwd, x$k)
         
         tol.fact = sqrt(qchisq(tol, 2))  
-        for(k in 1:x$k)
-            .doEllipses(eigen=eigen(x$cov[,,k]), center=x$centers[,k],
+        for(k in 1:x$k) {
+            if(ellipsetype == "fitted") {
+                ## fitted, constrained parameters of the clusters
+                S <- x$cov[,,k]
+                m <- x$centers[,k]
+            } else {
+                ## sample mean and covariance of the observations assigned to cluster k
+                xk <- X[x$cluster == k, , drop=FALSE]
+                if(nrow(xk) < 3)
+                    next
+                S <- cov(xk)
+                m <- colMeans(xk)
+            }
+            .doEllipses(eigen=eigen(S), center=m,
                 lwd=tol.lwd, lty=tol.lty[k], col=tol.col[k], size=tol.fact)
+        }
     }
 }
 

@@ -12,3 +12,10 @@
 
 PKG_CXXFLAGS = $(SHLIB_OPENMP_CXXFLAGS) 
 PKG_LIBS = $(SHLIB_OPENMP_CXXFLAGS) $(LAPACK_LIBS) $(BLAS_LIBS) $(FLIBS)
+
+## Makevars is read before R's own makefile and make builds the first target,
+## so "all" must come first (see "Writing R Extensions", section 1.2.1).
+all: $(SHLIB)
+
+## Recompile all objects when the shared header changes (make does not track it)
+$(OBJECTS): tclust_types.h

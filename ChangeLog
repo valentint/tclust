@@ -1,3 +1,16 @@
+2026-12-29  Valentin Todorov  <valentin@todorov.at>
+    *
+    * R/plot.tclust.R - plot.tclust(): new argument 'ellipsetype' for one and two
+    *   dimensional data: "fitted" (default, unchanged) draws the tolerance
+    *   ellipses/intervals from the fitted, constrained covariance matrices,
+    *   "empirical" from the sample covariances of the observations assigned to
+    *   each cluster (as the default plot of tclust in FSDA/MATLAB). Also works
+    *   for tkmeans objects.
+    * src/Makevars, src/Makevars.win - all objects depend on tclust_types.h, so a
+    *   change of the header recompiles everything (a stale tkmeans.o after the
+    *   cpc change made tkmeans() crash in an incremental build)
+    *
+
 2026-12-27  Valentin Todorov  <valentin@todorov.at>
     *
     * R/tclust.R, src/tclust.cpp, src/tclust_types.h, src/restrcommonpc.cpp -
